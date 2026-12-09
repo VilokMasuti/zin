@@ -66,6 +66,9 @@ export function Lookup() {
 
   // replace instead of push, so back button doesn't go through every click
   function updateFilters(newFilters: Filters) {
+    // if a search is still waiting, cancel it and use what's in the box now
+    window.clearTimeout(searchTimer.current);
+    newFilters.q = searchText;
     newFilters.page = 1;
     router.replace(pathname + "?" + toQueryString(newFilters), { scroll: false });
   }
@@ -75,6 +78,7 @@ export function Lookup() {
   }
 
   function clearAll() {
+    window.clearTimeout(searchTimer.current);
     router.replace(pathname, { scroll: false });
     setSearchText("");
     setShowFilters(false);
@@ -84,8 +88,10 @@ export function Lookup() {
   function handleSearch(text: string) {
     setSearchText(text);
     window.clearTimeout(searchTimer.current);
+    // don't use updateFilters here, its searchText is from before this keystroke
     searchTimer.current = window.setTimeout(() => {
-      updateFilters({ ...filters, q: text });
+      const newFilters = { ...filters, q: text, page: 1 };
+      router.replace(pathname + "?" + toQueryString(newFilters), { scroll: false });
     }, 300);
   }
 
